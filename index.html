@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home Learning - Fixed Mobile</title>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jQuery-rwdImageMaps/1.6/jquery.rwdImageMaps.min.js"></script>
+    <style>
+        body { margin: 0; padding: 0; text-align: center; background-color: #ffffff; font-family: sans-serif; }
+        .instruction { background: #333; color: white; padding: 10px; font-size: 14px; position: relative; z-index: 2000; }
+        
+        /* الحاوية يجب أن تكون مضبوطة بدقة */
+        .image-container { 
+            position: relative; 
+            display: inline-block; 
+            margin: 20px auto; 
+            max-width: 100%;
+        }
+
+        img { 
+            max-width: 100%; 
+            height: auto; 
+            display: block; 
+            z-index: 1;
+        }
+
+        /* مربع التركيز المطور */
+        #highlight-box {
+            position: absolute;
+            pointer-events: none;
+            /* استخدام shadow ضخم لتغطية الشاشة */
+            box-shadow: 0 0 0 5000px rgba(0, 0, 0, 0.7); 
+            z-index: 1000;
+            display: none;
+            border: 2px solid #fff;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+
+        /* إخفاء أي زيادة خارج الحاوية لضمان عدم ظهور شريط تمرير */
+        .outer-wrapper { overflow: hidden; position: relative; width: 100%; }
+
+        area { cursor: pointer; outline: none; }
+    </style>
+</head>
+<body>
+
+    <div class="instruction">أنقر على مكبر الصوت او الكلمة لسماع النطق</div>
+
+    <div class="outer-wrapper">
+        <div class="image-container" id="container">
+            <div id="highlight-box"></div>
+            <img src="intheschool.png" usemap="#image-map" id="colorImage">
+            <map name="image-map">
+    <area onclick="speak('IN THE SCHOOL', this)" coords="228,102,1129,224" shape="rect">
+    <area onclick="speak('BOARD', this)" coords="379,229,56,300" shape="rect">
+    <area onclick="speak('ERASER', this)" coords="379,461,38,533" shape="rect">
+    <area onclick="speak('PEN', this)" coords="288,585,39,663" shape="rect">
+    <area onclick="speak('TABLE', this)" coords="1012,500,1352,588" shape="rect">
+    <area onclick="speak('CHAIR', this)" coords="1310,622,999,705" shape="rect">
+    <area onclick="speak('PENCIL', this)" coords="365,772,38,841" shape="rect">
+    <area onclick="speak('TEACHER', this)" coords="674,843,274,911" shape="rect">
+    <area onclick="speak('STUDENT', this)" coords="691,844,1086,903" shape="rect">
+    <area onclick="speak('SHARPENER', this)" coords="901,908,1371,978" shape="rect">
+    <area onclick="speak('ERASER', this)" coords="383,936,41,1018" shape="rect">
+    <area onclick="speak('CRAYONS', this)" coords="553,1116,190,1183" shape="rect">
+    <area onclick="speak('PENCIL CASE', this)" coords="564,1056,1035,1128" shape="rect">
+    <area onclick="speak('SET SQUARE', this)" coords="508,1198,784,1312" shape="rect">
+    <area onclick="speak('PROTRACTOR', this)" coords="264,1333,735,1387" shape="rect">
+    <area onclick="speak('BAG', this)" coords="1012,1289,1261,1363" shape="rect">
+    <area onclick="speak('BOOK', this)" coords="979,1365,1285,1443" shape="rect">
+    <area onclick="speak('RULER', this)" coords="38,1390,312,1445" shape="rect">
+    <area onclick="speak('GLUE', this)" coords="686,1512,935,1587" shape="rect">
+    <area onclick="speak('TAPE DISPENSER', this)" coords="112,1595,407,1769" shape="rect">
+    <area onclick="speak('STAPLER', this)" coords="412,1590,744,1646" shape="rect">
+    <area onclick="speak('FOLDER', this)" coords="573,1655,806,1781" shape="rect">
+    <area onclick="speak('NOTEBOOK', this)" coords="942,1670,1368,1751" shape="rect">
+</map>
+        </div>
+    </div>
+
+    <script>
+        $(document).ready(function() {
+            $('#colorImage').rwdImageMaps();
+            
+            document.body.addEventListener('touchstart', function() {
+                window.speechSynthesis.getVoices();
+            }, {once: true});
+        });
+
+        function speak(word, element) {
+            window.speechSynthesis.cancel();
+            var msg = new SpeechSynthesisUtterance(word);
+            msg.lang = 'en-US';
+            msg.rate = 0.9;
+
+            msg.onend = function() {
+                document.getElementById('highlight-box').style.display = 'none';
+            };
+            
+            window.speechSynthesis.speak(msg);
+
+            // استدعاء وظيفة التظليل مع تأخير بسيط لضمان دقة الحسابات على الموبايل
+            setTimeout(function() {
+                showHighlight(element);
+            }, 10);
+        }
+
+        function showHighlight(areaElement) {
+            var img = document.getElementById('colorImage');
+            var highlight = document.getElementById('highlight-box');
+            
+            // قراءة الإحداثيات الحالية (التي تم تعديلها بواسطة مكتبة rwdImageMaps)
+            var currentCoords = areaElement.coords.split(',');
+            var xCoords = [], yCoords = [];
+
+            for (var i = 0; i < currentCoords.length; i += 2) {
+                xCoords.push(parseFloat(currentCoords[i]));
+                yCoords.push(parseFloat(currentCoords[i+1]));
+            }
+
+            var minX = Math.min(...xCoords);
+            var maxX = Math.max(...xCoords);
+            var minY = Math.min(...yCoords);
+            var maxY = Math.max(...yCoords);
+
+            // تحديد الموقع بدقة متناهية بالنسبة للحاوية
+            highlight.style.left = minX + "px";
+            highlight.style.top = minY + "px";
+            highlight.style.width = (maxX - minX) + "px";
+            highlight.style.height = (maxY - minY) + "px";
+            
+            highlight.style.display = "block";
+        }
+    </script>
+</body>
+</html>
